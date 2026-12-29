@@ -86,6 +86,7 @@ table.plan th[scope=rowgroup]{vertical-align:middle;text-align:center;color:var(
 footer{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 40px;color:var(--mute);font-size:13px}
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
 </style>
+<div class="layout"><aside id="toc" aria-label="목차"></aside>
 <main>
   <div id="home">
     <p class="qh">자주 찾는 메뉴</p>
@@ -102,8 +103,28 @@ footer{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 40px;color:var(--mu
   </div>
   <p id="count" aria-live="polite"></p>
   <div id="list"></div>
-</main>
+</main></div>
 <div id="zoom" hidden role="dialog" aria-label="반배치표 크게 보기"><span class="hint">두 손가락으로 확대·밀어서 이동</span><button class="x" aria-label="닫기">×</button><img alt="2027 소년B부 반배치표 확대"></div>
+<style>
+#toc{display:none}
+@media(min-width:1100px){
+:root{--side:250px;--gut:max(32px,calc((100vw - 1240px)/2 + 32px))}
+.top,.bar{padding-left:var(--gut);padding-right:var(--gut)}
+.top h1{font-size:38px}
+.layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:36px;padding:0 var(--gut)}
+.layout>main{max-width:none;margin:0;padding:22px 0 48px}
+#toc{display:block;position:sticky;top:var(--barh,120px);align-self:start;max-height:calc(100vh - var(--barh,120px));overflow:auto;padding:22px 4px 32px 0;font-size:14px}
+#toc h3{margin:16px 0 4px;font-size:13px;color:var(--mute);letter-spacing:.02em}
+#toc h3:first-child{margin-top:0}
+#toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.4}
+#toc a:hover{background:var(--line)}
+#toc a.on{background:var(--band);color:#fff}
+.quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+footer{max-width:none;padding-left:calc(var(--gut) + var(--side) + 36px);padding-right:var(--gut)}
+.tabs{overflow:visible;flex-wrap:wrap}
+details>summary{font-size:17px}
+}
+</style>
 <footer>2026년 12월 29일 기준 · 내용 수정이나 문의는 담당 교역자에게 해 주세요.</footer>
 
 <script>
@@ -210,6 +231,10 @@ const open=cards.filter(c=>c.open).map(c=>c.id);render();open.forEach(id=>{const
 list.addEventListener('submit',async e=>{const f=e.target.closest('.lock form');if(!f)return;e.preventDefault();const box=f.parentNode,inp=f.querySelector('input'),btn=f.querySelector('button');btn.disabled=true;btn.textContent='여는 중…';
 try{await unlock(inp.value.trim(),box.dataset.lock==='forms'?'forms':'map')}catch(_){box.querySelector('.err').hidden=false;inp.value='';inp.focus();btn.disabled=false;btn.textContent='열기'}});
 try{sessionStorage.removeItem('hb_pw')}catch(_){}}
+{const toc=document.getElementById('toc');if(toc){toc.innerHTML=PARTS.map(([k,n])=>'<h3>'+n+'</h3>'+S.filter(x=>x.p===k).map(x=>'<a href="#'+x.id+'" data-id="'+x.id+'">'+x.t+'</a>').join('')).join('');
+const bar=document.querySelector('.bar');const fit=()=>document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px');fit();addEventListener('resize',fit);
+const mark=()=>{const id=location.hash.slice(1);toc.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===id))};addEventListener('hashchange',mark);toc.addEventListener('click',()=>setTimeout(mark,0));mark();
+const css=document.createElement('style');css.textContent='@media(min-width:1100px){details[id]{scroll-margin-top:calc(var(--barh,120px) + 12px)}}';document.head.appendChild(css)}}
 window.addEventListener('hashchange',go);
 render();go();
 }
